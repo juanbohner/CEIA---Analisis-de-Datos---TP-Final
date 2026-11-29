@@ -41,13 +41,14 @@ El estudio aborda la formulación y preparación de datos para un problema de **
 │   ├── Informe_Etapa1_EDA_Visualizacion_y_Planteo_ML.md
 │   └── Informe_Etapa2_Preprocesamiento_y_Reduccion_Dimensionalidad.md
 ├── notebooks/
-│   ├── 01_Exploracion_Inicial_Dataset_Diabetes.ipynb
-│   ├── 02_Visualizaciones_Exploratorias.ipynb
-│   ├── 03_EDA_Visualizacion_y_Planteo_ML.ipynb
-│   ├── 04_Preprocesamiento_y_Feature_Engineering.ipynb
-│   ├── 05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb
-│   └── 06_Extraccion_de_Features_PCA.ipynb
-└── Dataset/                                              # diabetic_data.csv, IDS_mapping.csv y paper (Strack et al., 2014)
+│   ├── 03_EDA_Visualizacion_y_Planteo_ML.ipynb                          # Entrega Final (Actividad Grupal 3)
+│   ├── 04_Preprocesamiento_y_Feature_Engineering.ipynb                  # Entrega Final (Actividad Grupal 3)
+│   ├── 05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb    # Entrega Final (Actividad Grupal 3)
+│   ├── 06_Extraccion_de_Features_PCA.ipynb                              # Entrega Final (Actividad Grupal 3)
+│   └── Actividad grupal 2/                                              # Exploración previa (Actividad Grupal 2)
+│       ├── 01_Exploracion_Inicial_Dataset_Diabetes.ipynb
+│       └── 02_Visualizaciones_Exploratorias.ipynb
+└── Dataset/                                                             # diabetic_data.csv, IDS_mapping.csv y paper (Strack et al., 2014)
 ```
 
 ### Acceso Rápido a Documentos e Informes
