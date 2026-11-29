@@ -26,7 +26,7 @@ El estudio aborda la formulación y preparación de datos para un problema de **
    - Depuración de cohorte (`69.960` pacientes únicos) y partición estratificada `70% Train (48.972)` / `30% Test (20.988)` previa a cualquier transformación.
    - Tratamiento de *outliers* ($>P_{99}$) comparando `KNN (K=3)` vs. Media y *Capping*, creación de 5 variables clínicas (`total_prior_visits`, `hba1c_treatment_group`, `otros_farmacos`, `num_active_diabetes_meds`, `meds_per_day`), discretización de edad por cuantiles (`<60`, `60–80`, `>=80`), escalamiento híbrido (`StandardScaler` + `MinMaxScaler`) y Balanceo Híbrido Conservador en `Train` (`10.000` SMOTE + `10.000` Undersampling = `20.000` muestras, $H = 1,000$ bit).
 3. **Selección de *Features* y Extracción con PCA (Etapa 2 — NB 05 y 06):**
-   - Selección ejecutada **antes de codificar** (`36 → 19` variables completas) evaluando redundancia (*Spearman*, $\phi$, *Kendall $\tau_b$*, *Punto-Biserial*, $\eta^2$, *Cramér's V*), control de fuga de datos y relevancia predictiva (ANOVA $F$, $\chi^2$ global e Información Mutua), seguida de *Frequency Encoding* para diagnósticos y especialidades (`69 → 22` columnas, **`-68%`**).
+   - Selección ejecutada **antes de codificar** (`36 → 19` variables completas) evaluando redundancia (*Spearman*, $\phi$, *Kendall* $\tau_b$, *Punto-Biserial*, $\eta^2$, *Cramér's V*), control de fuga de datos y relevancia predictiva (ANOVA $F$, $\chi^2$ global e Información Mutua), seguida de *Frequency Encoding* para diagnósticos y especialidades (`69 → 22` columnas, **`-68%`**).
    - Extracción de *features* con **PCA post-codificación**, reteniendo `17` componentes principales ortogonales (**`90,49%`** de varianza explicada, **`-75%`** respecto de las 69 columnas originales).
 
 ---
