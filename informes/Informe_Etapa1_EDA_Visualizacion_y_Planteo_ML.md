@@ -24,7 +24,7 @@ El dataset proviene de la base clínica nacional *Health Facts* (Cerner Corporat
 
 Aunque el criterio de extracción garantiza que el **100% de los encuentros corresponde a pacientes diabéticos**, al inspeccionar `diag_1` (diagnóstico principal de ingreso) la diabetes (`250.xx`) aparece solo en el **$8,6\%$** de los casos:
 
-![Posición de los códigos ICD-9 de diabetes en diag_1, diag_2 y diag_3](./figuras/nb03_01_icd9_primary_and_diabetes_position.png)
+![Posición de los códigos ICD-9 de diabetes en diag_1, diag_2 y diag_3](../figuras/nb03_01_icd9_primary_and_diabetes_position.png)
 
 - **Explicación clínica (*Strack et al., 2014*)**: Un paciente diabético suele internarse por una **complicación aguda o comorbilidad** (por ej., insuficiencia cardíaca `Circulatory` $29,9\%$ o neumonía `Respiratory` $14,2\%$ en `diag_1`), quedando la diabetes registrada como diagnóstico secundario (`diag_2`: $12,3\%$, `diag_3`: $16,5\%$) o en posiciones `4..16` del expediente clínico (`number_diagnoses` hasta 16: **$62,6\%$**).
 
@@ -34,11 +34,11 @@ Aunque el criterio de extracción garantiza que el **100% de los encuentros corr
 
 En el dataset los datos faltantes aparecen bajo **3 formas**: carácter `'?'` explícito, códigos administrativos `NULL` / `Not Mapped` en `IDS_mapping.csv`, y la cadena `'None'` en pruebas bioquímicas no solicitadas (`A1Cresult`, `max_glu_serum`).
 
-![Matriz de faltantes y proporciones por variable](./figuras/nb03_02_msno_matrix_and_proportions.png)
+![Matriz de faltantes y proporciones por variable](../figuras/nb03_02_msno_matrix_and_proportions.png)
 
-![Mapa de calor y dendrograma de correlaciones de nulos](./figuras/nb03_03_msno_heatmap_and_dendrogram.png)
+![Mapa de calor y dendrograma de correlaciones de nulos](../figuras/nb03_03_msno_heatmap_and_dendrogram.png)
 
-![Pruebas empíricas de los mecanismos de ausencia (MAR, MNAR, Estructural)](./figuras/nb03_04_missing_mechanisms_evidence.png)
+![Pruebas empíricas de los mecanismos de ausencia (MAR, MNAR, Estructural)](../figuras/nb03_04_missing_mechanisms_evidence.png)
 
 ### Diagnóstico y Criterio de Tratamiento Definido
 
@@ -56,11 +56,11 @@ En el dataset los datos faltantes aparecen bajo **3 formas**: carácter `'?'` ex
 
 ## 4. Exploración de Variables Categóricas y Filtrado por Entropía de Shannon ($H$)
 
-![Perfil univariado del target, pruebas glucémicas, demografía y diagnósticos](./figuras/01_univariate_categorical_overview.png)
+![Perfil univariado del target, pruebas glucémicas, demografía y diagnósticos](../figuras/01_univariate_categorical_overview.png)
 
 Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la **Entropía de Shannon** ($H = -\sum p_i \log_2 p_i$):
 
-![Entropía de Shannon en medicamentos y variables categóricas](./figuras/nb03_05_shannon_entropy_medications_and_categoricals.png)
+![Entropía de Shannon en medicamentos y variables categóricas](../figuras/nb03_05_shannon_entropy_medications_and_categoricals.png)
 
 - **Varianza cero absoluta ($H = 0,000$)**: `examide` y `citoglipton` son $100\%$ `'No'` $\to$ **descartables sin pérdida de información**.
 - **Fármacos principales ($H \ge 0,10$, $>1.000$ prescripciones)**: Solo **8 medicamentos** (`insulin`, `metformin`, `glipizide`, `glyburide`, `pioglitazone`, `rosiglitazone`, `glimepiride`, `repaglinide`) aportan variabilidad relevante.
@@ -68,7 +68,7 @@ Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la
 
 ### Análisis Bivariado de Riesgo de Readmisión Temprana (`<30` días)
 
-![Tasas de readmisión temprana según edad, diagnóstico, HbA1c y especialidad](./figuras/04_bivariate_categorical_risk_analysis.png)
+![Tasas de readmisión temprana según edad, diagnóstico, HbA1c y especialidad](../figuras/04_bivariate_categorical_risk_analysis.png)
 
 - **Edad**: Fuerte tendencia creciente; los mayores de 70 años superan el $11\text{–}12\%$ de readmisión temprana frente a $<6\%$ en menores de 30.
 - **Control HbA1c $\times$ Cambio de medicación (`hba1c_treatment_group`)**: A nivel **marginal global** en toda la cohorte sin distinguir motivo de internación, el efecto parece contraintuitivo o débil (`No_Test`: $9,1\%$, `High + Changed`: $8,6\%$, `High + Not Changed`: $7,4\%$, tal como también figura en la Tabla 3 original de *Strack et al., 2014*: $9,4\%, 8,9\%, 7,6\%$) por **sesgo de indicación** en pacientes cardíacos/quirúrgicos. El efecto protector reportado en el paper recién emerge **en interacción con el diagnóstico primario** (cuando `diag_1 == Diabetes 250.xx`, donde no medir HbA1c sube la readmisión a $10,2\%$ frente a $4,8\%\text{–}6,7\%$ cuando se mide).
@@ -80,23 +80,23 @@ Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la
 
 ### Distribuciones y Detección de Outliers (`IQR` vs. $3\sigma$)
 
-![Distribuciones numéricas frente a ajustes paramétricos](./figuras/08_numerical_distributions_and_parametric_fits.png)
+![Distribuciones numéricas frente a ajustes paramétricos](../figuras/08_numerical_distributions_and_parametric_fits.png)
 
-![Detección de outliers: Rango Intercuartílico vs 3 desviaciones estándar](./figuras/20_outliers_iqr_vs_3std_boxplots.png)
+![Detección de outliers: Rango Intercuartílico vs 3 desviaciones estándar](../figuras/20_outliers_iqr_vs_3std_boxplots.png)
 
 - **Normalidad**: **`num_lab_procedures`** es la única variable numérica con comportamiento simétrico cuasi-normal ($\mu \approx 43,1$, $\sigma \approx 19,7$). El resto (`time_in_hospital`, `num_medications`, `number_inpatient`, `number_emergency`, `number_outpatient`) presentan fuerte asimetría positiva.
 - **Efecto techo administrativo**: `number_diagnoses` se concentra en `9` (límite del formulario hospitalario UB-92), con una cola atípica hasta `16`.
 - **Impacto de internaciones previas**:
 
-![Violinplots de estancia/medicación y escalada de riesgo por internaciones previas](./figuras/11_violin_iqr_and_prior_inpatient_escalation.png)
+![Violinplots de estancia/medicación y escalada de riesgo por internaciones previas](../figuras/11_violin_iqr_and_prior_inpatient_escalation.png)
 
   - **`number_inpatient` es el predictor numérico más contundente**: la tasa de readmisión temprana se dispara desde **~8,5%** (0 internaciones previas) hasta **>30%** en pacientes con 4 o más internaciones en el año anterior.
 
 ### Interacciones Multivariadas y Matrices de Asociación
 
-![Interacciones multivariadas y mapas de calor de hiperfrecuentación y riesgo](./figuras/16_multivariate_interactions_and_heatmaps.png)
+![Interacciones multivariadas y mapas de calor de hiperfrecuentación y riesgo](../figuras/16_multivariate_interactions_and_heatmaps.png)
 
-![Matrices de asociación: Spearman, Punto-Biserial, V de Cramér, Phi y Eta²](./figuras/21_association_matrices_spearman_cramers_phi.png)
+![Matrices de asociación: Spearman, Punto-Biserial, V de Cramér, Phi y Eta²](../figuras/21_association_matrices_spearman_cramers_phi.png)
 
 - **Relaciones entre predictoras**: Correlación más fuerte entre `num_medications` y `time_in_hospital` ($\rho = +0,46$) y entre `num_medications` y `num_procedures` ($\rho = +0,35$); asociación categórica notable entre `medical_specialty` y `diag_1_group` ($V = 0,27$).
 - **Relaciones contra el Target (`<30d`)**: Lideran `number_inpatient` ($r_{pb} = +0,168$ en el dataset completo; predictor #1 numérico) y `discharge_disposition_id` ($V = 0,10$ sin fallecidos; predictor #1 categórico).
