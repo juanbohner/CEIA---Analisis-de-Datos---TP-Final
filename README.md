@@ -47,8 +47,7 @@ El estudio aborda la formulación y preparación de datos para un problema de **
 │   ├── 04_Preprocesamiento_y_Feature_Engineering.ipynb
 │   ├── 05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb
 │   └── 06_Extraccion_de_Features_PCA.ipynb
-├── Dataset/                                              # diabetic_data.csv, IDS_mapping.csv y paper (Strack et al., 2014)
-└── figuras/                                              # Gráficos exportados e incluidos en los informes
+└── Dataset/                                              # diabetic_data.csv, IDS_mapping.csv y paper (Strack et al., 2014)
 ```
 
 ### Acceso Rápido a Documentos e Informes
@@ -62,4 +61,4 @@ El estudio aborda la formulación y preparación de datos para un problema de **
 
 ## Requisitos para Reproducir los Notebooks
 
-Los notebooks en [`notebooks/`](./notebooks/) utilizan **Python 3.10+** y librerías estándar de ciencia de datos (`pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `missingno`, `category_encoders`). Están configurados con rutas relativas hacia `../Dataset/` y `../figuras/` para ejecutarse directamente desde la carpeta `notebooks/`.
+Los notebooks en [`notebooks/`](./notebooks/) utilizan **Python 3.10+** y librerías estándar de ciencia de datos (`pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `missingno`, `category_encoders`). Están configurados con ruta relativa hacia `../Dataset/` para ejecutarse directamente desde la carpeta `notebooks/`.

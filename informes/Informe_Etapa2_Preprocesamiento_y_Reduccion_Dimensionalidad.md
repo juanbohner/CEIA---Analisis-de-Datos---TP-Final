@@ -61,7 +61,6 @@ flowchart LR
 ### 3.2. Tratamiento de Outliers: Comparativa `KNN (K=3)` vs. `Media` vs. `Capping P99`
 Para los valores extremos superiores al percentil **$P_{99,\text{train}}$** en las 6 variables de conteo con cola pesada (`num_medications`, `num_lab_procedures`, `number_inpatient`, `number_emergency`, `number_outpatient`, `number_diagnoses`), se compararon tres técnicas mediante sus histogramas Antes vs. Después:
 
-![Evaluación visual de outliers: Original vs KNN vs Media vs Capping](../figuras/nb04_01_outliers_knn_vs_mean_vs_capping_histograms.png)
 
 - **Capping en $P_{99}$**: Genera un escalón/pico artificial en el último bin (`43` en medicamentos, `5` en internaciones).
 - **Imputación por Media**: Deforma el centro de la distribución ignorando el perfil clínico del paciente.
@@ -72,7 +71,6 @@ Para los valores extremos superiores al percentil **$P_{99,\text{train}}$** en l
 ### 3.3. Creación de Nuevos Features (*Feature Engineering*)
 Se construyeron 5 variables determinísticas y se validó su capacidad discriminativa sobre `Train`:
 
-![Validación empírica de los nuevos features en Train](../figuras/nb04_02_engineered_features_validation.png)
 
 1. **`otros_farmacos`**: Colapsa los **13 fármacos con Entropía $H < 0,10$** en una sola variable ordinal (`No`, `Down`, `Steady`, `Up`), eliminando esas 13 columnas ralas y manteniendo los 8 fármacos principales.
 2. **`hba1c_treatment_group`**: Replica los 4 grupos clínicos de *Strack et al. (2014)* (`No_Test`, `Normal_or_Mod`, `High_Not_Changed`, `High_Changed`).
@@ -85,7 +83,6 @@ Se construyeron 5 variables determinísticas y se validó su capacidad discrimin
 ### 3.4. Discretización de Edad (`age`) y Agrupación Clínica de Alta Cardinalidad
 Para reducir los 10 decenios de `age`, se contrastó el criterio del paper (`<=30`, `30-60`, `>60`) frente a la discretización por cuantiles (`pd.qcut` en `Train`):
 
-![Comparación de discretización de edad: Paper vs Cuantiles](../figuras/nb04_03_age_discretization_paper_vs_quantiles.png)
 
 - **Decisión**: Los terciles calculados por **`pd.qcut(age_mid, q=3)` en `Train`** fijan cortes en `55` y `75` años (**`Q1: [0-60)`** con $33,8\%$, **`Q2: [60-80)`** con $47,8\%$ y **`Q3: [80-100)`** con $18,4\%$ —frente a solo $2,6\%$ en $\le 30$ del paper—) y capturan un gradiente monótono de riesgo en `Train` de **$7,17\% \to 9,51\% \to 10,86\%$** *(nota: si se cortara manualmente en `60` y `70` años `[0-60) / [60-70) / [70-100)`, las tasas serían $7,2\% \to 8,7\% \to 10,5\%$; el corte automático `pd.qcut` separa específicamente a los $\ge 80$ años, logrando mayor poder discriminativo $\chi^2 = 113,3$)*.
 - **Agrupaciones clínicas (Tablas 2 y 3 del paper)**: `diag_1/2/3` ($>700$ códigos ICD-9 $\to$ 9 grupos clínicos + `No_Secondary_Diag`), `medical_specialty` ($84 \to 6$ grupos), `discharge_disposition_id` (`Home` vs. `Otherwise`), `admission_source_id` (`Emergency_Room`, `Referral`, `Otherwise`), `admission_type_id` (`Emergency_Urgent`, `Elective`, `Otherwise`) y `race` (`Caucasian`, `AfricanAmerican`, `Other`, `Missing`).
@@ -96,13 +93,11 @@ Para reducir los 10 decenios de `age`, se contrastó el criterio del paper (`<=3
 - **Target Binario Definitivo (`y = target_bin` $\in \{0, 1\}$)**: `1` si `readmitted == '<30'` ($8,97\%$) y `0` si `readmitted in {'NO', '>30'}` ($91,03\%$). Se descartó usar 3 clases porque `'NO'` y `'>30'` representan el mismo desenlace clínico exitoso al alta y el formato `{0, 1}` es simultáneamente discreto entero y acotado en $[0, 1]$.
 - **Escalamiento diferenciado según Test de Normalidad en `Train`**:
 
-![Test de normalidad Q-Q Plot y comparación de escalamiento](../figuras/nb04_04_scaling_normality_and_comparison.png)
 
   - **`StandardScaler` (Z-Score)** para `num_lab_procedures` (única variable cuasi-normal: $\text{Skew} = -0,23$, $\text{Kurt} = -0,32$, Q-Q plot lineal).
   - **`MinMaxScaler` ($[0, 1]$)** para las demás variables numéricas asimétricas y todas las variables categóricas ordinales.
 - **Balanceo del `Train Set` (Enfoque Híbrido Conservador)**:
 
-![Balanceo Híbrido Conservador Antes vs Después en Train](../figuras/nb04_05_class_balancing_comparison.png)
 
   - En `Train` original ($48.972$ filas, ratio $10,15 : 1$, Entropía $H = 0,435$ bits), se aplica **SMOTE moderado** sobre la clase `1 (<30d)` ($4.392 \to 10.000$, solo $5.608$ sintéticas) + **Random Undersampling** sobre la clase `0` ($44.580 \to 10.000$), logrando **`20.000` muestras balanceadas ($1:1$, $H = 1,000$ bit)** sin crear un exceso de datos artificiales y manteniendo `Test` intacto.
 
@@ -113,7 +108,6 @@ Para reducir los 10 decenios de `age`, se contrastó el criterio del paper (`<=3
 ### 4.1. Criterios (A) y (B): Detección de Redundancias (*Feature–Feature*)
 Se evaluaron las **36 variables completas** sobre `Train` aplicando estrictamente la medida de asociación correspondiente a cada combinación de tipos: **Spearman** (Num–Num), **Phi** (Bin–Bin), **Kendall Tau-b** (Ord–Ord y Num–Ord), **Punto-Biserial** (Num–Bin), **Eta²** (Num–Nom) y **Cramér's V** (Nom–Nom / Nom–Bin / Nom–Ord / Bin–Ord).
 
-![Matrices de asociación Feature-Feature para detección de redundancias](../figuras/nb05_01_feature_feature_redundancy.png)
 
 | Par Redundante Detectado | Tipo de Par | Medida Exacta | Valor | Decisión |
 | :--- | :---: | :---: | :---: | :--- |
@@ -131,14 +125,12 @@ Se evaluaron las **36 variables completas** sobre `Train` aplicando estrictament
 - **Control de *Data Leakage* (Criterio C)**: Evaluando cada variable contra el target binario (`Punto-Biserial` para numéricas, `Phi` para binarias y `Cramér's V` para nominales/ordinales), el máximo valor es $\phi = 0,096$ (`discharge_grp`) y $|r_{pb}| = 0,079$ (`number_inpatient`), confirmando **0% de fuga de datos**.
 - **Verificación de Supuestos de ANOVA y Advertencia One-Hot**:
 
-![Verificación de supuestos ANOVA y efecto de fragmentación One-Hot en diag_1_grp](../figuras/nb05_02_anova_assumptions_and_onehot_warning.png)
 
   - **Supuestos ANOVA**: Las variables de conteo como `number_inpatient` son fuertemente asimétricas intra-grupo (solo `num_lab_procedures` es simétrica), por lo que es indispensable complementar ANOVA con **Información Mutua (MI)**.
   - **Demostración empírica del efecto One-Hot**: `diag_1_grp` evaluado como variable completa tiene $\chi^2 = 59,43$ ($p = 6,0 \times 10^{-10}$); al dividirlo en 9 columnas *dummy*, **5 de las 9 columnas quedan con $p > 0,05$**, validando la decisión de seleccionar features antes de aplicar One-Hot.
 
 - **Ranking Comparativo Normalizado [0, 1] (`ANOVA_F`, `Chi² Completo` y `MI`)**:
 
-![Heatmap comparativo normalizado de relevancia predictiva](../figuras/nb05_03_predictive_relevance_heatmap.png)
 
   - **Top Predictores Confirmados**: `discharge_grp` ($\chi^2 = 454,1$, $p = 9 \times 10^{-101}$), `number_inpatient` ($F = 304,0$, $p = 7 \times 10^{-68}$), `time_in_hospital` ($F = 178,1$), `age_quantile_grp` ($\chi^2 = 113,3$), `number_diagnoses` ($F = 91,1$), `num_medications` ($F = 77,6$), `diag_1_grp` ($\chi^2 = 59,4$), `diag_3_grp` ($\chi^2 = 49,2$), `diag_2_grp` ($\chi^2 = 41,5$) e `insulin` ($\chi^2 = 36,1$).
   - **Descartadas por irrelevancia ($p > 0,05$ y $MI \approx 0$)**: `num_procedures` ($p=0,49$), `gender` ($p=0,43$), `glimepiride` ($p=0,87$), `rosiglitazone` ($p=0,75$), `pioglitazone` ($p=0,51$), `otros_farmacos` ($p=0,27$), `glyburide` ($p=0,18$), `max_glu_serum` ($p=0,11$) y `race_grp` ($MI = 0,0001$, además evita sesgo demográfico).
@@ -163,7 +155,6 @@ Tras reducir de **36 a 19 variables completas**, aplicar One-Hot Encoding a las 
 - **Posición exacta en el flujo**: A diferencia de la **Selección de Features** (que se ejecuta *antes* de codificar usando tablas de contingencia), **PCA se aplica obligatoriamente *después* de la codificación y estandarización** (`StandardScaler`: $\mu = 0, \sigma = 1$ ajustado solo en `Train`), porque necesita calcular medias, matriz de covarianza y combinaciones lineales sobre una matriz puramente numérica.
 - **Criterio de corte ($K = 17 \to 90,50\%$ de varianza)**: Sobre las **22 columnas codificadas** del Notebook 05, retenemos los primeros **$K = 17$ componentes principales (`90,50%` de varianza acumulada)** y descartamos las **5 componentes de menor energía (`PC18` a `PC22`, que juntas solo explican el `9,50%`)**.
 
-![Scree Plot y Curva de Varianza Acumulada con corte en K=17](../figuras/nb06_01_pca_scree_and_cumulative_variance.png)
 
 | Grupo de Componentes | Varianza | Interpretación Clínica / Técnica (según *Loadings*) |
 | :--- | :---: | :--- |
@@ -173,14 +164,12 @@ Tras reducir de **36 a 19 variables completas**, aplicar One-Hot Encoding a las 
 | **`PC4`–`PC17` (Conservadas)** | **64,0%** | Señal ortogonal propia de diagnósticos (`_freq`), especialidad, edad, destino de alta e historial previo. |
 | **`PC18`–`PC22` (Descartadas)** | **9,5%** | **Colinealidad residual**: `PC22` ($0,8\%$) absorbe dummies OHE de `hba1c`; `PC21` ($1,6\%$) el vínculo `diabetesMed` $\leftrightarrow$ `insulin`; `PC19–PC20` la correlación `estadía` $\leftrightarrow$ `meds`/`lab`; `PC18` ($2,8\%$) el contraste `discharge_home` $\leftrightarrow$ `edad`. |
 
-![Loadings de PC1-PC3 vs componentes descartadas PC18-PC22](../figuras/nb06_02_pca_loadings_and_contributions.png)
 
 - **Salida final lista para Machine Learning (sin codificación posterior)**: Las 17 componentes (`PC1` a `PC17`) son variables numéricas continuas ortogonales listas para entrar directo a cualquier algoritmo:
   - **`df_train_pca`**: **`20.000 filas x 17 PCs + target_bin`** (balanceado 1:1).
   - **`df_test_pca`**: **`20.988 filas x 17 PCs + target_bin`** (proyectado con los ejes de `Train`, 0% *data leakage*).
   - **Reducción dimensional total**: De **69 columnas** (Notebook 04) $\to$ **22 columnas** (Selección + *Frequency Encoding*, `-68%`) $\to$ **17 componentes principales** (`-75%`).
 
-![Biplot PC1 vs PC2 en Train y Test](../figuras/nb06_03_pca_biplot_train_test.png)
 
 ---
 
