@@ -95,7 +95,7 @@ Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la
 
 - **Tipo de problema**: **Clasificación Supervisada Binaria**.
 - **Variable Objetivo** ($y$):
-  $$y = \text{readmit\_early} = \begin{cases} 1 & \text{si } \text{readmitted} = \text{'<30'} \quad (\text{Readmisión temprana — clase minoritaria}) \\ 0 & \text{si } \text{readmitted} \in \{\text{'NO'}, \text{'>30'}\} \quad (\text{Alta sin reingreso temprano}) \end{cases}$$
+  $y = \text{readmit\_early} = \begin{cases} 1 & \text{si } \text{readmitted} = \text{'<30'} \quad (\text{Readmisión temprana — clase minoritaria}) \\ 0 & \text{si } \text{readmitted} \in \{\text{'NO'}, \text{'>30'}\} \quad (\text{Alta sin reingreso temprano}) \end{cases}$
 - **Justificación clínica y operativa**: Una readmisión antes de los 30 días (criterio *CMS / Medicare* y *Strack et al., 2014*) indica falla en la estabilización o transición al alta y es **prevenible** mediante seguimiento intensivo post-alta; en cambio, una readmisión a $>30$ días (meses o años después) refleja la progresión crónica natural de la diabetes.
 - **Métricas adecuadas**: Debido al desbalance (~1:10), **Accuracy es engañosa** (predecir siempre `0` da ~91% de accuracy con 0% de detección). Deben priorizarse **Recall (Sensibilidad de Clase 1)**, **F2-Score** (penaliza más los falsos negativos clínicos), **PR-AUC** y **ROC-AUC**.
 
