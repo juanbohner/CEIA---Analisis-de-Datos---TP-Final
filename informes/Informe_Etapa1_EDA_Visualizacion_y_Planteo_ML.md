@@ -16,7 +16,7 @@ El dataset proviene de la base clínica nacional *Health Facts* (Cerner Corporat
 | **Volumen Total** | **`101.766` encuentros** (`71.518` pacientes únicos) | El **$23,5\%$ ($16.773$ pacientes)** tiene entre 2 y 40 internaciones $\to$ requiere filtrar al 1er encuentro para garantizar independencia estadística. |
 | **Atributos** | **50 columnas** (`49` predictoras + `1` target `readmitted`) | 2 IDs, 8 numéricas discretas, 4 ordinales, 10 nominales, 25 de tratamiento/fármacos y 1 target. |
 | **Inconsistencias Lógicas** | **`1.652` fallecidos** (`IDs 11, 19, 20, 21`) + **`771` *hospice*** (`IDs 13, 14`) + **`3` géneros inválidos** | Los pacientes fallecidos tienen $0,0\%$ de readmisión; deben excluirse para no sesgar las tasas reales. |
-| **Variable Objetivo (`readmitted`)** | **`NO`: $53,9\%$** \| **`>30`: $34,9\%$** \| **`<30`: $11,2\%$** *(en cohorte depurada: $9,0\%$)* | Desbalance severo (~1:10 en formulación binaria `<30` vs. Resto). |
+| **Variable Objetivo (`readmitted`)** | **`NO`: $53,9\%$** \| **`>30`: $34,9\%$** \| **`<30`: $11,2\%$** *(en cohorte depurada: $9,0\%$ )* | Desbalance severo (~1:10 en formulación binaria `<30` vs. Resto). |
 
 ---
 
