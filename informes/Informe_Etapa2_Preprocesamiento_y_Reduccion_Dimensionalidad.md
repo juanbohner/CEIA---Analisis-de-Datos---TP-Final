@@ -1,13 +1,13 @@
 # Informe Técnico — Etapa 2: Preprocesamiento, Feature Engineering y Reducción de Dimensionalidad
 **Trabajo Práctico Integrador — Análisis de Datos (CEIA - FIUBA)**  
 **Dataset:** *Diabetes 130-US Hospitals for Years 1999–2008* (*Strack et al., 2014*)  
-**Notebooks documentados:** [`04_Preprocesamiento_y_Feature_Engineering.ipynb`](./04_Preprocesamiento_y_Feature_Engineering.ipynb), [`05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb`](./05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb) y [`06_Extraccion_de_Features_PCA.ipynb`](./06_Extraccion_de_Features_PCA.ipynb)
+**Notebooks documentados:** [`04_Preprocesamiento_y_Feature_Engineering.ipynb`](../notebooks/04_Preprocesamiento_y_Feature_Engineering.ipynb), [`05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb`](../notebooks/05_Reduccion_de_Dimensionalidad_y_Seleccion_de_Features.ipynb) y [`06_Extraccion_de_Features_PCA.ipynb`](../notebooks/06_Extraccion_de_Features_PCA.ipynb)
 
 ---
 
 ## 1. Resumen Ejecutivo y Embudo de Transformación
 
-A partir de los hallazgos del EDA ([`03_EDA_Visualizacion_y_Planteo_ML.ipynb`](./03_EDA_Visualizacion_y_Planteo_ML.ipynb)), esta segunda etapa transforma el dataset clínico bruto en un conjunto de entrenamiento y evaluación limpio, libre de sesgos (*data leakage*), balanceado y de baja dimensionalidad para predecir la **readmisión hospitalaria temprana (`<30` días)**.
+A partir de los hallazgos del EDA ([`03_EDA_Visualizacion_y_Planteo_ML.ipynb`](../notebooks/03_EDA_Visualizacion_y_Planteo_ML.ipynb)), esta segunda etapa transforma el dataset clínico bruto en un conjunto de entrenamiento y evaluación limpio, libre de sesgos (*data leakage*), balanceado y de baja dimensionalidad para predecir la **readmisión hospitalaria temprana (`<30` días)**.
 
 ### Embudo del Dataset (Registros y Dimensionalidad)
 
@@ -18,7 +18,7 @@ A partir de los hallazgos del EDA ([`03_EDA_Visualizacion_y_Planteo_ML.ipynb`](.
 | **2. Preprocesamiento y Feature Eng. (NB 04)** | `48.972` Train / `20.988` Test | 36 (+1 target) | 69 *(con OHE)* | Nulos tratados, outliers por KNN ($K=3$), 5 features nuevos, discretización clínica y cuantiles. |
 | **3. Selección de Features Pre-Encoding (NB 05)** | `48.972` Train / `20.988` Test | **19** (+1 target) | 49 *(con OHE)* | Eliminación de 17 features (redundantes o $p > 0,05$) evaluando variables completas sin fragmentar. |
 | **4. Codificación Compacta + Balanceo Híbrido** | **`20.000` Train** / `20.988` Test | **19** (+1 target) | **22** | *Frequency Encoding* en diagnósticos y especialidad + Balanceo Híbrido Conservador ($1:1$, $H=1,000$ bit). |
-| **5. Extracción de Features con PCA (NB 06)** | **`20.000` Train** / `20.988` Test | — *(ortogonal)* | **17 PCs** (+1 target) | Retiene **$90,49\%$ de la varianza total**, descarta `PC18–PC22` ($9,51\%$, colinealidad residual). |
+| **5. Extracción de Features con PCA (NB 06)** | **`20.000` Train** / `20.988` Test | — *(ortogonal)* | **17 PCs** (+1 target) | Retiene **90,49% de la varianza total**, descarta `PC18–PC22` ($9,51\%$, colinealidad residual). |
 
 ---
 
@@ -59,12 +59,12 @@ flowchart LR
 ---
 
 ### 3.2. Tratamiento de Outliers: Comparativa `KNN (K=3)` vs. `Media` vs. `Capping P99`
-Para los valores extremos superiores al percentil **$P_{99,\text{train}}$** en las 6 variables de conteo con cola pesada (`num_medications`, `num_lab_procedures`, `number_inpatient`, `number_emergency`, `number_outpatient`, `number_diagnoses`), se compararon tres técnicas mediante sus histogramas Antes vs. Después:
+Para los valores extremos superiores al percentil $P_{99,\text{train}}$ en las 6 variables de conteo con cola pesada (`num_medications`, `num_lab_procedures`, `number_inpatient`, `number_emergency`, `number_outpatient`, `number_diagnoses`), se compararon tres técnicas mediante sus histogramas Antes vs. Después:
 
 
-- **Capping en $P_{99}$**: Genera un escalón/pico artificial en el último bin (`43` en medicamentos, `5` en internaciones).
+- **Capping en** $P_{99}$: Genera un escalón/pico artificial en el último bin (`43` en medicamentos, `5` en internaciones).
 - **Imputación por Media**: Deforma el centro de la distribución ignorando el perfil clínico del paciente.
-- **Imputación Multivariada por KNN ($K=3$) [ADOPTADA]**: Escalando previamente con `MinMaxScaler` en `Train`, imputa cada extremo a partir de los 3 pacientes clínicamente más similares, **conservando la caída suave y natural de la cola derecha**.
+- **Imputación Multivariada por KNN (K = 3) [ADOPTADA]**: Escalando previamente con `MinMaxScaler` en `Train`, imputa cada extremo a partir de los 3 pacientes clínicamente más similares, **conservando la caída suave y natural de la cola derecha**.
 
 ---
 
@@ -72,7 +72,7 @@ Para los valores extremos superiores al percentil **$P_{99,\text{train}}$** en l
 Se construyeron 5 variables determinísticas y se validó su capacidad discriminativa sobre `Train`:
 
 
-1. **`otros_farmacos`**: Colapsa los **13 fármacos con Entropía $H < 0,10$** en una sola variable ordinal (`No`, `Down`, `Steady`, `Up`), eliminando esas 13 columnas ralas y manteniendo los 8 fármacos principales.
+1. **`otros_farmacos`**: Colapsa los **13 fármacos con Entropía** $H < 0,10$ en una sola variable ordinal (`No`, `Down`, `Steady`, `Up`), eliminando esas 13 columnas ralas y manteniendo los 8 fármacos principales.
 2. **`hba1c_treatment_group`**: Replica los 4 grupos clínicos de *Strack et al. (2014)* (`No_Test`, `Normal_or_Mod`, `High_Not_Changed`, `High_Changed`).
 3. **`total_prior_visits`**: Suma de `inpatient + emergency + outpatient` (inspirado en el índice clínico LACE); muestra monotonía creciente de readmisión del $8,0\%$ (0 visitas) al $21,8\%$ (5+ visitas).
 4. **`num_active_diabetes_meds`**: Cantidad de fármacos antidiabéticos activos ($\neq \text{'No'}$), separando tratamiento diabético específico de la polimedicación general.
@@ -84,22 +84,22 @@ Se construyeron 5 variables determinísticas y se validó su capacidad discrimin
 Para reducir los 10 decenios de `age`, se contrastó el criterio del paper (`<=30`, `30-60`, `>60`) frente a la discretización por cuantiles (`pd.qcut` en `Train`):
 
 
-- **Decisión**: Los terciles calculados por **`pd.qcut(age_mid, q=3)` en `Train`** fijan cortes en `55` y `75` años (**`Q1: [0-60)`** con $33,8\%$, **`Q2: [60-80)`** con $47,8\%$ y **`Q3: [80-100)`** con $18,4\%$ —frente a solo $2,6\%$ en $\le 30$ del paper—) y capturan un gradiente monótono de riesgo en `Train` de **$7,17\% \to 9,51\% \to 10,86\%$** *(nota: si se cortara manualmente en `60` y `70` años `[0-60) / [60-70) / [70-100)`, las tasas serían $7,2\% \to 8,7\% \to 10,5\%$; el corte automático `pd.qcut` separa específicamente a los $\ge 80$ años, logrando mayor poder discriminativo $\chi^2 = 113,3$)*.
+- **Decisión**: Los terciles calculados por **`pd.qcut(age_mid, q=3)` en `Train`** fijan cortes en `55` y `75` años (**`Q1: [0-60)`** con $33,8\%$, **`Q2: [60-80)`** con $47,8\%$ y **`Q3: [80-100)`** con $18,4\%$ —frente a solo $2,6\%$ en $\le 30$ del paper—) y capturan un gradiente monótono de riesgo en `Train` de **7,17% → 9,51% → 10,86%** *(nota: si se cortara manualmente en `60` y `70` años `[0-60) / [60-70) / [70-100)`, las tasas serían 7,2% → 8,7% → 10,5%; el corte automático `pd.qcut` separa específicamente a los ≥80 años, logrando mayor poder discriminativo χ² = 113,3)*.
 - **Agrupaciones clínicas (Tablas 2 y 3 del paper)**: `diag_1/2/3` ($>700$ códigos ICD-9 $\to$ 9 grupos clínicos + `No_Secondary_Diag`), `medical_specialty` ($84 \to 6$ grupos), `discharge_disposition_id` (`Home` vs. `Otherwise`), `admission_source_id` (`Emergency_Room`, `Referral`, `Otherwise`), `admission_type_id` (`Emergency_Urgent`, `Elective`, `Otherwise`) y `race` (`Caucasian`, `AfricanAmerican`, `Other`, `Missing`).
 
 ---
 
 ### 3.5. Definición del Target Binario, Escalamiento y Balanceo Híbrido
-- **Target Binario Definitivo (`y = target_bin` $\in \{0, 1\}$)**: `1` si `readmitted == '<30'` ($8,97\%$) y `0` si `readmitted in {'NO', '>30'}` ($91,03\%$). Se descartó usar 3 clases porque `'NO'` y `'>30'` representan el mismo desenlace clínico exitoso al alta y el formato `{0, 1}` es simultáneamente discreto entero y acotado en $[0, 1]$.
+- **Target Binario Definitivo** (`y = target_bin` $\in \{0, 1\}$): `1` si `readmitted == '<30'` ($8,97\%$) y `0` si `readmitted in {'NO', '>30'}` ($91,03\%$). Se descartó usar 3 clases porque `'NO'` y `'>30'` representan el mismo desenlace clínico exitoso al alta y el formato `{0, 1}` es simultáneamente discreto entero y acotado en $[0, 1]$.
 - **Escalamiento diferenciado según Test de Normalidad en `Train`**:
 
 
   - **`StandardScaler` (Z-Score)** para `num_lab_procedures` (única variable cuasi-normal: $\text{Skew} = -0,23$, $\text{Kurt} = -0,32$, Q-Q plot lineal).
-  - **`MinMaxScaler` ($[0, 1]$)** para las demás variables numéricas asimétricas y todas las variables categóricas ordinales.
+  - **`MinMaxScaler`** ($[0, 1]$) para las demás variables numéricas asimétricas y todas las variables categóricas ordinales.
 - **Balanceo del `Train Set` (Enfoque Híbrido Conservador)**:
 
 
-  - En `Train` original ($48.972$ filas, ratio $10,15 : 1$, Entropía $H = 0,435$ bits), se aplica **SMOTE moderado** sobre la clase `1 (<30d)` ($4.392 \to 10.000$, solo $5.608$ sintéticas) + **Random Undersampling** sobre la clase `0` ($44.580 \to 10.000$), logrando **`20.000` muestras balanceadas ($1:1$, $H = 1,000$ bit)** sin crear un exceso de datos artificiales y manteniendo `Test` intacto.
+  - En `Train` original ($48.972$ filas, ratio $10,15 : 1$, Entropía $H = 0,435$ bits), se aplica **SMOTE moderado** sobre la clase `1 (<30d)` ($4.392 \to 10.000$, solo $5.608$ sintéticas) + **Random Undersampling** sobre la clase `0` ($44.580 \to 10.000$), logrando **`20.000` muestras balanceadas** ($1:1$, $H = 1,000$ bit) sin crear un exceso de datos artificiales y manteniendo `Test` intacto.
 
 ---
 
@@ -127,20 +127,20 @@ Se evaluaron las **36 variables completas** sobre `Train` aplicando estrictament
 
 
   - **Supuestos ANOVA**: Las variables de conteo como `number_inpatient` son fuertemente asimétricas intra-grupo (solo `num_lab_procedures` es simétrica), por lo que es indispensable complementar ANOVA con **Información Mutua (MI)**.
-  - **Demostración empírica del efecto One-Hot**: `diag_1_grp` evaluado como variable completa tiene $\chi^2 = 59,43$ ($p = 6,0 \times 10^{-10}$); al dividirlo en 9 columnas *dummy*, **5 de las 9 columnas quedan con $p > 0,05$**, validando la decisión de seleccionar features antes de aplicar One-Hot.
+  - **Demostración empírica del efecto One-Hot**: `diag_1_grp` evaluado como variable completa tiene $\chi^2 = 59,43$ ($p = 6,0 \times 10^{-10}$); al dividirlo en 9 columnas *dummy*, **5 de las 9 columnas quedan con** $p > 0,05$, validando la decisión de seleccionar features antes de aplicar One-Hot.
 
 - **Ranking Comparativo Normalizado [0, 1] (`ANOVA_F`, `Chi² Completo` y `MI`)**:
 
 
   - **Top Predictores Confirmados**: `discharge_grp` ($\chi^2 = 454,1$, $p = 9 \times 10^{-101}$), `number_inpatient` ($F = 304,0$, $p = 7 \times 10^{-68}$), `time_in_hospital` ($F = 178,1$), `age_quantile_grp` ($\chi^2 = 113,3$), `number_diagnoses` ($F = 91,1$), `num_medications` ($F = 77,6$), `diag_1_grp` ($\chi^2 = 59,4$), `diag_3_grp` ($\chi^2 = 49,2$), `diag_2_grp` ($\chi^2 = 41,5$) e `insulin` ($\chi^2 = 36,1$).
-  - **Descartadas por irrelevancia ($p > 0,05$ y $MI \approx 0$)**: `num_procedures` ($p=0,49$), `gender` ($p=0,43$), `glimepiride` ($p=0,87$), `rosiglitazone` ($p=0,75$), `pioglitazone` ($p=0,51$), `otros_farmacos` ($p=0,27$), `glyburide` ($p=0,18$), `max_glu_serum` ($p=0,11$) y `race_grp` ($MI = 0,0001$, además evita sesgo demográfico).
-  - **Excepción justificada por criterio de dominio (`hba1c_treatment_group`, $\chi^2 p = 0,098$)**: Aunque a nivel univariado marginal supera el umbral $0,05$ (`High_Changed`: $8,6\%\text{–}9,0\%$ vs. `High_Not_Changed`: $7,2\%\text{–}7,4\%$), **se conserva deliberadamente** porque los filtros univariados no detectan interacciones: tal como demuestran *Strack et al. (2014, Fig. 1)* y verificamos en la cohorte, su efecto protector actúa **condicionado al diagnóstico primario (`diag_1 == Diabetes`)** (`10,2%` sin test vs. `4,8%–6,7%` con test), y además constituye el eje dominante de `PC2` (`8,4%` de varianza en PCA).
+  - **Descartadas por irrelevancia** ($p > 0,05$ y $MI \approx 0$): `num_procedures` ($p=0,49$), `gender` ($p=0,43$), `glimepiride` ($p=0,87$), `rosiglitazone` ($p=0,75$), `pioglitazone` ($p=0,51$), `otros_farmacos` ($p=0,27$), `glyburide` ($p=0,18$), `max_glu_serum` ($p=0,11$) y `race_grp` ($MI = 0,0001$, además evita sesgo demográfico).
+  - **Excepción justificada por criterio de dominio** (`hba1c_treatment_group`, $\chi^2 p = 0,098$): Aunque a nivel univariado marginal supera el umbral $0,05$ (`High_Changed`: $8,6\%\text{–}9,0\%$ vs. `High_Not_Changed`: $7,2\%\text{–}7,4\%$), **se conserva deliberadamente** porque los filtros univariados no detectan interacciones: tal como demuestran *Strack et al. (2014, Fig. 1)* y verificamos en la cohorte, su efecto protector actúa **condicionado al diagnóstico primario (`diag_1 == Diabetes`)** (`10,2%` sin test vs. `4,8%–6,7%` con test), y además constituye el eje dominante de `PC2` (`8,4%` de varianza en PCA).
 
 ---
 
 ### 4.3. Codificación Compacta con *Frequency Encoding* y Dataset Final (22 Columnas)
 Tras reducir de **36 a 19 variables completas**, aplicar One-Hot Encoding a las 6 nominales generaba **49 columnas** (31 solo para `diag_1/2/3_grp` y `specialty_grp`). Para comprimir sin colisiones de hash ni *target leakage*:
-- Se aplicó **Frequency Encoding** (frecuencias relativas aprendidas en `Train` y mapeadas a `Test`) a **`diag_1_grp`, `diag_2_grp`, `diag_3_grp` y `specialty_grp`**, convirtiendo 31 columnas en **4 columnas numéricas en $[0, 1]$** que embeben la prevalencia clínica.
+- Se aplicó **Frequency Encoding** (frecuencias relativas aprendidas en `Train` y mapeadas a `Test`) a **`diag_1_grp`, `diag_2_grp`, `diag_3_grp` y `specialty_grp`**, convirtiendo 31 columnas en **4 columnas numéricas en** $[0, 1]$ que embeben la prevalencia clínica.
 - Se conservó **One-Hot (`drop='first'`)** solo para `adm_source_grp` (2 cols) y `hba1c_treatment_group` (3 cols).
 
 **Resultado Final Listo para Modelado / PCA:**
@@ -153,7 +153,7 @@ Tras reducir de **36 a 19 variables completas**, aplicar One-Hot Encoding a las 
 ### 4.4. Parte III — Extracción de Features con PCA ($22 \to 17$ Componentes Principales, Notebook 06)
 
 - **Posición exacta en el flujo**: A diferencia de la **Selección de Features** (que se ejecuta *antes* de codificar usando tablas de contingencia), **PCA se aplica obligatoriamente *después* de la codificación y estandarización** (`StandardScaler`: $\mu = 0, \sigma = 1$ ajustado solo en `Train`), porque necesita calcular medias, matriz de covarianza y combinaciones lineales sobre una matriz puramente numérica.
-- **Criterio de corte ($K = 17 \to 90,50\%$ de varianza)**: Sobre las **22 columnas codificadas** del Notebook 05, retenemos los primeros **$K = 17$ componentes principales (`90,50%` de varianza acumulada)** y descartamos las **5 componentes de menor energía (`PC18` a `PC22`, que juntas solo explican el `9,50%`)**.
+- **Criterio de corte** ($K = 17 \to 90,50\%$ de varianza): Sobre las **22 columnas codificadas** del Notebook 05, retenemos los primeros $K = 17$ **componentes principales (`90,50%` de varianza acumulada)** y descartamos las **5 componentes de menor energía (`PC18` a `PC22`, que juntas solo explican el `9,50%`)**.
 
 
 | Grupo de Componentes | Varianza | Interpretación Clínica / Técnica (según *Loadings*) |
@@ -181,13 +181,13 @@ Para alimentar el diseño de la infografía del Trabajo Integrador, se estructur
    - **Registros**: `101.766` brutos $\to$ `69.960` pacientes únicos elegibles (`48.972` Train / `20.988` Test) $\to$ **`20.000` muestras balanceadas en Train** (`10k + 10k`).
    - **Dimensionalidad**: `49` atributos originales $\to$ `69` cols (OHE, NB 04) $\to$ **`22` cols** (Selección pre-encoding + *Frequency Encoding*, `-68%`) $\to$ **`17` PCs con PCA** (`90,49%` varianza, **`-75%`**).
 2. **Bloque Decisiones de Preprocesamiento (3 Mini-Gráficos)**:
-   - *Outliers*: **KNN ($K=3$)** vence a Media y Capping $P_{99}$ conservando colas naturales (`nb04_01`).
-   - *Edad*: **Cuantiles `pd.qcut` (`[0-60)`, `[60-80)`, `[80-100)`)** equilibran grupos y revelan escalón de riesgo **$7,17\% \to 9,51\% \to 10,86\%$** (`nb04_03`).
+   - *Outliers*: **KNN (K = 3)** vence a Media y Capping $P_{99}$ conservando colas naturales (`nb04_01`).
+   - *Edad*: **Cuantiles `pd.qcut` (`[0-60)`, `[60-80)`, `[80-100)`)** equilibran grupos y revelan escalón de riesgo **7,17% → 9,51% → 10,86%** (`nb04_03`).
    - *Balanceo*: **Híbrido Conservador** lleva la Entropía de $0,435$ bits a $1,000$ bit creando solo $5.608$ sintéticas (`nb04_05`).
 3. **Bloque Hallazgo Metodológico (Selección ANTES de One-Hot vs. PCA DESPUÉS)**:
    - Mostrar Panel 3 de `nb05_02`: `diag_1_grp` completo tiene $p = 6 \times 10^{-10}$, pero en One-Hot 5 de 9 columnas pierden significancia ($p > 0,05$).
    - Contrastar: **Selección de Features** va *antes* de codificar; **PCA** va *después* de codificar y estandarizar.
 4. **Bloque Top Predictores y *Frequency Encoding***:
-   - Top 5 de `nb05_03`: **1. Destino de alta (`discharge_grp`)**, **2. Internaciones previas (`number_inpatient`)**, **3. Días de internación (`time_in_hospital`)**, **4. Cantidad de diagnósticos (`number_diagnoses`)** y **5. Edad por cuantiles (`age_quantile_grp`)**, más el ahorro de **31 $\to$ 4 columnas** con **Frequency Encoding**.
-5. **Bloque Cierre — Extracción con PCA ($K = 17$, `90,5%` varianza)**:
+   - Top 5 de `nb05_03`: **1. Destino de alta (`discharge_grp`)**, **2. Internaciones previas (`number_inpatient`)**, **3. Días de internación (`time_in_hospital`)**, **4. Cantidad de diagnósticos (`number_diagnoses`)** y **5. Edad por cuantiles (`age_quantile_grp`)**, más el ahorro de **31 → 4 columnas** con **Frequency Encoding**.
+5. **Bloque Cierre — Extracción con PCA** ($K = 17$, `90,5%` varianza):
    - Usar `nb06_01` (Scree Plot con corte rojo en `K=17`) + los 3 ejes clínicos principales (`PC1`: complejidad clínica, `PC2`: control HbA1c, `PC3`: medicación) y el descarte de `PC18–PC22` (colinealidad residual).

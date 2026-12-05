@@ -1,7 +1,7 @@
 # Informe Técnico — Etapa 1: Exploración de Datos (EDA), Visualización y Planteo de ML
 **Trabajo Práctico Integrador — Análisis de Datos (CEIA - FIUBA)**  
 **Dataset:** *Diabetes 130-US Hospitals for Years 1999–2008* (*Strack et al., 2014*)  
-**Notebook documentado:** [`03_EDA_Visualizacion_y_Planteo_ML.ipynb`](./03_EDA_Visualizacion_y_Planteo_ML.ipynb)
+**Notebook documentado:** [`03_EDA_Visualizacion_y_Planteo_ML.ipynb`](../notebooks/03_EDA_Visualizacion_y_Planteo_ML.ipynb)
 
 ---
 
@@ -13,19 +13,19 @@ El dataset proviene de la base clínica nacional *Health Facts* (Cerner Corporat
 
 | Dimensión | Valor / Detalle | Implicancia para el Análisis |
 | :--- | :--- | :--- |
-| **Volumen Total** | **`101.766` encuentros** (`71.518` pacientes únicos) | El **$23,5\%$ ($16.773$ pacientes)** tiene entre 2 y 40 internaciones $\to$ requiere filtrar al 1er encuentro para garantizar independencia estadística. |
+| **Volumen Total** | **`101.766` encuentros** (`71.518` pacientes únicos) | El **23,5%** (**16.773** pacientes) tiene entre 2 y 40 internaciones $\to$ requiere filtrar al 1er encuentro para garantizar independencia estadística. |
 | **Atributos** | **50 columnas** (`49` predictoras + `1` target `readmitted`) | 2 IDs, 8 numéricas discretas, 4 ordinales, 10 nominales, 25 de tratamiento/fármacos y 1 target. |
-| **Inconsistencias Lógicas** | **`1.652` fallecidos** (`IDs 11, 19, 20, 21`) + **`771` *hospice*** (`IDs 13, 14`) + **`3` géneros inválidos** | Los pacientes fallecidos tienen $0,0\%$ de readmisión; deben excluirse para no sesgar las tasas reales. |
-| **Variable Objetivo (`readmitted`)** | **`NO`: $53,9\%$** \| **`>30`: $34,9\%$** \| **`<30`: $11,2\%$** *(en cohorte depurada: $9,0\%$ )* | Desbalance severo (~1:10 en formulación binaria `<30` vs. Resto). |
+| **Inconsistencias Lógicas** | **`1.652` fallecidos** (`IDs 11, 19, 20, 21`) + **`771` hospice** (`IDs 13, 14`) + **`3` géneros inválidos** | Los pacientes fallecidos tienen $0,0\%$ de readmisión; deben excluirse para no sesgar las tasas reales. |
+| **Variable Objetivo (`readmitted`)** | **`NO`: 53,9%** \| **`>30`: 34,9%** \| **`<30`: 11,2%** *(en cohorte depurada: 9,0%)* | Desbalance severo (~1:10 en formulación binaria `<30` vs. Resto). |
 
 ---
 
 ## 2. Aclaración Clínica Clave: ¿Por qué solo el 8,6% tiene Diabetes en `diag_1`?
 
-Aunque el criterio de extracción garantiza que el **100% de los encuentros corresponde a pacientes diabéticos**, al inspeccionar `diag_1` (diagnóstico principal de ingreso) la diabetes (`250.xx`) aparece solo en el **$8,6\%$** de los casos:
+Aunque el criterio de extracción garantiza que el **100% de los encuentros corresponde a pacientes diabéticos**, al inspeccionar `diag_1` (diagnóstico principal de ingreso) la diabetes (`250.xx`) aparece solo en el **8,6%** de los casos:
 
 
-- **Explicación clínica (*Strack et al., 2014*)**: Un paciente diabético suele internarse por una **complicación aguda o comorbilidad** (por ej., insuficiencia cardíaca `Circulatory` $29,9\%$ o neumonía `Respiratory` $14,2\%$ en `diag_1`), quedando la diabetes registrada como diagnóstico secundario (`diag_2`: $12,3\%$, `diag_3`: $16,5\%$) o en posiciones `4..16` del expediente clínico (`number_diagnoses` hasta 16: **$62,6\%$**).
+- **Explicación clínica (*Strack et al., 2014*)**: Un paciente diabético suele internarse por una **complicación aguda o comorbilidad** (por ej., insuficiencia cardíaca `Circulatory` 29,9% o neumonía `Respiratory` 14,2% en `diag_1`), quedando la diabetes registrada como diagnóstico secundario (`diag_2`: 12,5%, `diag_3`: 16,3%) o en posiciones `4..16` del expediente clínico (`number_diagnoses` hasta 16: **62,6%**).
 
 ---
 
@@ -40,7 +40,7 @@ En el dataset los datos faltantes aparecen bajo **3 formas**: carácter `'?'` ex
 
 | Variable(s) | % Faltante | Mecanismo | Criterio para Preprocesamiento |
 | :--- | :---: | :---: | :--- |
-| **`weight`** (`'?'`) | **96,9%** *(Alta $>70\%$)* | MAR / Sistema | **Eliminar columna** (prácticamente vacía). |
+| **`weight`** (`'?'`) | **96,9%** *(Alta >70%)* | MAR / Sistema | **Eliminar columna** (prácticamente vacía). |
 | **`medical_specialty`** (`'?'`) | **49,1%** *(Media)* | MAR | **Imputar categoría `"Missing"`** (criterio del paper). |
 | **`payer_code`** (`'?'`) | **39,6%** *(Media)* | MAR / Admin | **Eliminar columna** (sin relevancia clínica directa). |
 | **`race`** (`'?'`) | **2,2%** *(Muy baja)* | MAR / MNAR | **Imputar categoría `"Missing"`**. |
@@ -56,15 +56,15 @@ En el dataset los datos faltantes aparecen bajo **3 formas**: carácter `'?'` ex
 Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la **Entropía de Shannon** ($H = -\sum p_i \log_2 p_i$):
 
 
-- **Varianza cero absoluta ($H = 0,000$)**: `examide` y `citoglipton` son $100\%$ `'No'` $\to$ **descartables sin pérdida de información**.
-- **Fármacos principales ($H \ge 0,10$, $>1.000$ prescripciones)**: Solo **8 medicamentos** (`insulin`, `metformin`, `glipizide`, `glyburide`, `pioglitazone`, `rosiglitazone`, `glimepiride`, `repaglinide`) aportan variabilidad relevante.
-- **Fármacos raros ($H < 0,10$)**: Los **13 medicamentos restantes** tienen $<0,7\%$ de uso $\to$ candidatos a colapsarse en una variable agregada `otros_farmacos`.
+- **Varianza cero absoluta** ($H = 0,000$): `examide` y `citoglipton` son $100\%$ `'No'` $\to$ **descartables sin pérdida de información**.
+- **Fármacos principales** ($H \ge 0,10$, $>1.000$ prescripciones): Solo **8 medicamentos** (`insulin`, `metformin`, `glipizide`, `glyburide`, `pioglitazone`, `rosiglitazone`, `glimepiride`, `repaglinide`) aportan variabilidad relevante.
+- **Fármacos raros** ($H < 0,10$): Los **13 medicamentos restantes** tienen $<0,7\%$ de uso $\to$ candidatos a colapsarse en una variable agregada `otros_farmacos`.
 
 ### Análisis Bivariado de Riesgo de Readmisión Temprana (`<30` días)
 
 
 - **Edad**: Fuerte tendencia creciente; los mayores de 70 años superan el $11\text{–}12\%$ de readmisión temprana frente a $<6\%$ en menores de 30.
-- **Control HbA1c $\times$ Cambio de medicación (`hba1c_treatment_group`)**: A nivel **marginal global** en toda la cohorte sin distinguir motivo de internación, el efecto parece contraintuitivo o débil (`No_Test`: $9,1\%$, `High + Changed`: $8,6\%$, `High + Not Changed`: $7,4\%$, tal como también figura en la Tabla 3 original de *Strack et al., 2014*: $9,4\%, 8,9\%, 7,6\%$) por **sesgo de indicación** en pacientes cardíacos/quirúrgicos. El efecto protector reportado en el paper recién emerge **en interacción con el diagnóstico primario** (cuando `diag_1 == Diabetes 250.xx`, donde no medir HbA1c sube la readmisión a $10,2\%$ frente a $4,8\%\text{–}6,7\%$ cuando se mide).
+- **Control HbA1c × Cambio de medicación (`hba1c_treatment_group`)**: A nivel **marginal global** en toda la cohorte sin distinguir motivo de internación, el efecto parece contraintuitivo o débil (`No_Test`: $9,1\%$, `High + Changed`: $8,6\%$, `High + Not Changed`: $7,4\%$, tal como también figura en la Tabla 3 original de *Strack et al., 2014*: $9,4\%, 8,9\%, 7,6\%$) por **sesgo de indicación** en pacientes cardíacos/quirúrgicos. El efecto protector reportado en el paper recién emerge **en interacción con el diagnóstico primario** (cuando `diag_1 == Diabetes 250.xx`, donde no medir HbA1c sube la readmisión a $10,2\%$ frente a $4,8\%\text{–}6,7\%$ cuando se mide).
 - **Diagnóstico primario (`diag_1`)**: Los ingresos por `Circulatory`, `Diabetes` y `Injury` muestran mayor riesgo relativo que `Musculoskeletal` o `Neoplasms`.
 
 ---
@@ -94,7 +94,7 @@ Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la
 ## 6. Planteo del Problema de Machine Learning Supervisado
 
 - **Tipo de problema**: **Clasificación Supervisada Binaria**.
-- **Variable Objetivo ($y$)**:
+- **Variable Objetivo** ($y$):
   $$y = \text{readmit\_early} = \begin{cases} 1 & \text{si } \text{readmitted} = \text{'<30'} \quad (\text{Readmisión temprana — clase minoritaria}) \\ 0 & \text{si } \text{readmitted} \in \{\text{'NO'}, \text{'>30'}\} \quad (\text{Alta sin reingreso temprano}) \end{cases}$$
 - **Justificación clínica y operativa**: Una readmisión antes de los 30 días (criterio *CMS / Medicare* y *Strack et al., 2014*) indica falla en la estabilización o transición al alta y es **prevenible** mediante seguimiento intensivo post-alta; en cambio, una readmisión a $>30$ días (meses o años después) refleja la progresión crónica natural de la diabetes.
 - **Métricas adecuadas**: Debido al desbalance (~1:10), **Accuracy es engañosa** (predecir siempre `0` da ~91% de accuracy con 0% de detección). Deben priorizarse **Recall (Sensibilidad de Clase 1)**, **F2-Score** (penaliza más los falsos negativos clínicos), **PR-AUC** y **ROC-AUC**.
@@ -110,7 +110,7 @@ Para auditar las **23 columnas de medicamentos antidiabéticos**, se calculó la
    - **100%** son pacientes diabéticos, pero solo el **8,6%** ingresa con Diabetes como diagnóstico primario; el **62,6%** la registra en posiciones `4..16` porque ingresa por complicaciones (`Circulatory` 29,9%, `Respiratory` 14,2%).
 3. **Bloque Calidad de Datos y Entropía** (`nb03_02`, `nb03_05`):
    - 3 tipos de faltantes (`?`, `NULL` admin, `None` clínico): `weight` (**96,9%**) y `payer_code` (**39,6%**) se descartan; `A1Cresult` (`83,3%` `'None'`) es faltante estructural informativo.
-   - **Entropía de Shannon ($H$)**: `examide` y `citoglipton` tienen $H = 0$; solo **8 de 23 fármacos** superan $H = 0,10$.
+   - **Entropía de Shannon** ($H$): `examide` y `citoglipton` tienen $H = 0$; solo **8 de 23 fármacos** superan $H = 0,10$.
 4. **Bloque Señales Predictivas Clave del EDA** (`11_violin_iqr_and_prior_inpatient_escalation.png`, `04_bivariate_categorical_risk_analysis.png`):
    - **Internaciones previas (`number_inpatient`)**: dispara el riesgo de readmisión temprana de **~8,5% (0 previas) a >30% (4+ previas)**.
    - **Destino de alta (`discharge_disposition_id`)** y **Edad (>70 años)** destacan como factores críticos de vulnerabilidad post-alta.
